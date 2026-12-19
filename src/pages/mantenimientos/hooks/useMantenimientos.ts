@@ -1,21 +1,22 @@
 import { useEffect, useState } from "react";
 import client from "../../../api/client";
 
-interface Mantenimientos {
-    id: number;
-    vehiculo_id: number;
-    tipo_mantenimiento_id: number;
-    fecha: Date;
-    kilometraje: number;
-    descripcion: string;
-    costo: number;
-    proximo_servicio_km: number;
-    proximo_servicio_fecha: Date;
+interface MantenimientoApi {
+  id: number;
+  usuario_id: number;
+  nombre: string;
+  marca: string;
+  tipo_mantenimiento: string;
+  fecha: string; // JSON entrega las fechas como texto
+  kilometraje: number;
+  descripcion: string;
+  costo: number;
+  tipo_mantenimiento_descripcion: string;
 }
 
 export const useMantenimientos = () => {
 
-    const [mantenimientos, setMantenimientos] = useState<Mantenimientos[]>([]);
+    const [mantenimientos, setMantenimientos] = useState<MantenimientoApi[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<any>(null);
 
@@ -23,7 +24,7 @@ export const useMantenimientos = () => {
             const fetchMantenimientos = async () => {
                 try {
                     setLoading(true);
-                    const response = await client.get<Mantenimientos[]>("/maintenance/");
+                    const response = await client.get<MantenimientoApi[]>("/maintenance/");
                     // console.log("Datos obtenidos de la API:", response.data);   
                     setMantenimientos(response.data);
 
