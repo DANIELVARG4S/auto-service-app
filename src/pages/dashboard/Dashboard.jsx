@@ -32,7 +32,7 @@ export const Dashboard = () => {
 
         {/* Header */}
         <header className="bg-white p-4 shadow">
-          Bienvenido, Usuario
+          Bienvenido, {currentUser?.nombre} {currentUser?.apellido_paterno} {currentUser?.apellido_materno}
         </header>
 
         {/* Vistas */}
