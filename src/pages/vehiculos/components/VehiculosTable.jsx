@@ -1,6 +1,6 @@
 import React from 'react'
 
-export const VehiculosTable = ({ vehiculos, onEdit }) => {
+export const VehiculosTable = ({ vehiculos, onEdit, canEdit = false }) => {
   return (
     <div className="overflow-x-auto">
         <table className="min-w-full text-sm text-left">
@@ -30,15 +30,19 @@ export const VehiculosTable = ({ vehiculos, onEdit }) => {
                         <td className="px-4 py-3">{vehiculo.placa ?? vehiculo.placas}</td>
                         <td className="px-4 py-3">{vehiculo.kilometraje}</td>
                         <td className="px-4 py-3">
-                            <button
-                                onClick={() => onEdit(vehiculo)}
-                                className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-                            >
-                                Editar
-                            </button>
-                            <button className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded ml-2">
-                                Activar/Desactivar
-                            </button>
+                            {canEdit && (
+                                <>
+                                    <button
+                                        onClick={() => onEdit(vehiculo)}
+                                        className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                                    >
+                                        Editar
+                                    </button>
+                                    <button className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded ml-2">
+                                        Activar/Desactivar
+                                    </button>
+                                </>
+                            )}
                         </td>
                     </tr>
                 ))}

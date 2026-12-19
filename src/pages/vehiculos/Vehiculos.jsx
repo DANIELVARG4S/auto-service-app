@@ -23,6 +23,10 @@ export const Vehiculos = () => {
     });
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState({ type: '', text: '' });
+    const isAdmin = currentUser?.rol_id === 1;
+    const visibleVehiculos = isAdmin
+        ? vehiculos
+        : vehiculos.filter((vehiculo) => vehiculo.usuario_id === currentUser?.id);
 
     const openCreateModal = () => {
         setSelectedVehicle(null);
@@ -174,7 +178,11 @@ export const Vehiculos = () => {
                     )}
 
                     {!loading && !error && (
-                        <VehiculosTable vehiculos={vehiculos} onEdit={openEditModal}  />
+                        <VehiculosTable
+                            vehiculos={visibleVehiculos}
+                            onEdit={isAdmin ? openEditModal : undefined}
+                            canEdit={isAdmin}
+                        />
                     )}
                 </div>
             </div>
