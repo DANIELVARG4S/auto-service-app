@@ -4,6 +4,7 @@ export const Table = ({ mantenimientos = [], onEdit }) => {
       <table className="min-w-full text-sm text-left">
         <thead className="bg-gray-800 text-white sticky top-0">
           <tr>
+            <th className="px-4 py-3">Usuario</th>
             <th className="px-4 py-3">Vehículo</th>
             <th className="px-4 py-3">Tipo de Mantenimiento</th>
             <th className="px-4 py-3">Fecha</th>
@@ -23,8 +24,9 @@ export const Table = ({ mantenimientos = [], onEdit }) => {
           ) : (
             mantenimientos.map((mantenimiento) => (
               <tr key={mantenimiento.id ?? `${mantenimiento.vehiculo_id}-${mantenimiento.fecha}`} className="border-b border-gray-200 hover:bg-gray-50">
-                <td className="px-4 py-3">{mantenimiento.vehiculo_id ?? 'N/A'}</td>
-                <td className="px-4 py-3">{mantenimiento.tipo_mantenimiento_id ?? 'N/A'}</td>
+                <td className="px-4 py-3">{mantenimiento.nombre ?? 'N/A'}</td>
+                <td className="px-4 py-3">{mantenimiento.marca ?? 'N/A'}</td>
+                <td className="px-4 py-3">{mantenimiento.tipo_mantenimiento ?? 'N/A'}</td>
                 <td className="px-4 py-3">{mantenimiento.fecha ?? 'N/A'}</td>
                 <td className="px-4 py-3">{mantenimiento.kilometraje ?? 'N/A'}</td>
                 <td className="px-4 py-3">{mantenimiento.descripcion ?? 'Sin descripción'}</td>

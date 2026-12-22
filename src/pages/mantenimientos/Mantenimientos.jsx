@@ -38,6 +38,9 @@ export const Mantenimientos = () => {
       kilometraje: mantenimiento.kilometraje ?? '',
       descripcion: mantenimiento.descripcion ?? '',
       costo: mantenimiento.costo ?? '',
+      marca: mantenimiento.marca ?? '',
+      tipo_mantenimiento: mantenimiento.tipo_mantenimiento ?? '',
+      nombre: mantenimiento.nombre ?? '',
     });
     setIsModalOpen(true);
   };

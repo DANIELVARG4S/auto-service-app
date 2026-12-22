@@ -5,6 +5,7 @@ import { Mantenimientos } from "../mantenimientos/Mantenimientos";
 import { Usuarios } from "../users/Usuarios";
 import { PerfilUsuario } from "../user/PerfilUsuario";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
+import { TiposMantenimiento } from "../mantenimientos/tiposMantenimientos/TiposMantenimiento";
 
 
 export const Dashboard = () => {
@@ -20,6 +21,9 @@ export const Dashboard = () => {
           <Link to="/dashboard" className="bg-blue-300 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Vehículos</Link>
           <Link to="/dashboard/mantenimientos" className="bg-blue-300 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Mantenimientos</Link>
           <Link to="/dashboard/user" className="bg-blue-300 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Mi Perfil</Link>
+          {currentUser?.rol_id === 1 && (
+            <Link to="/dashboard/Tipos_Mantenimiento" className="bg-blue-300 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Tipos de Mantenimiento</Link>
+          )}
           {currentUser?.rol_id === 1 && (
             <Link to="/dashboard/users" className="bg-blue-300 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Usuarios</Link>
           )}
@@ -40,9 +44,10 @@ export const Dashboard = () => {
           <Routes>
             <Route path="/" element={<Vehiculos />} />
             <Route path="mantenimientos" element={<Mantenimientos />} />
-            <Route path="/user" element={<PerfilUsuario />} />
-            <Route path="/users" element={<Usuarios />} />
-            <Route path="/login" element={<Login />} />
+            <Route path="Tipos_Mantenimiento" element={<TiposMantenimiento />} />
+            <Route path="user" element={<PerfilUsuario />} />
+            <Route path="users" element={<Usuarios />} />
+            <Route path="login" element={<Login />} />
           </Routes>
         </main>
       </div>
