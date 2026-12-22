@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import {
     createMantenimiento as createMantenimientoRequest,
     getMantenimientos,
+    updateMantenimiento as updateMantenimientoRequest,
     type CreateMantenimientoPayload,
     type MantenimientoApi,
+    type UpdateMantenimientoPayload,
 } from "../services/mantenimientoService";
 
 export const useMantenimientos = () => {
@@ -35,5 +37,17 @@ export const useMantenimientos = () => {
         return createdMantenimiento;
     }, []);
 
-    return { mantenimientos, loading, error, addMantenimiento };
+    const editMantenimiento = useCallback(async (id: number, payload: UpdateMantenimientoPayload) => {
+        const updatedMantenimiento = await updateMantenimientoRequest(id, payload);
+        setMantenimientos((prev) =>
+            prev.map((mantenimiento) =>
+                mantenimiento.id === id
+                    ? { ...mantenimiento, ...updatedMantenimiento }
+                    : mantenimiento
+            )
+        );
+        return updatedMantenimiento;
+    }, []);
+
+    return { mantenimientos, loading, error, addMantenimiento, editMantenimiento };
 }

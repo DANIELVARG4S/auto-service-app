@@ -20,7 +20,13 @@ const initialForm = {
 };
 
 export const Mantenimientos = () => {
-  const { mantenimientos, loading, error, addMantenimiento } = useMantenimientos();
+  const {
+    mantenimientos,
+    loading,
+    error,
+    addMantenimiento,
+    editMantenimiento,
+  } = useMantenimientos();
   const { tipoMantenimientos } = useTipoMantenimientos();
   const { data: vehiculos = [] } = useVehiculos();
   const { data: currentUser } = useCurrentUser();
@@ -112,12 +118,10 @@ export const Mantenimientos = () => {
   };
 
   const handleConfirm = async () => {
-    if (selectedMantenimiento) {
-      setIsModalOpen(false);
-      return;
-    }
-
-    if (!form.vehiculo_id || !form.tipo_mantenimiento_id || !form.fecha || form.kilometraje === '') {
+    if (
+      !selectedMantenimiento &&
+      (!form.vehiculo_id || !form.tipo_mantenimiento_id || !form.fecha || form.kilometraje === '')
+    ) {
       setMessage({
         type: 'error',
         text: 'Selecciona un vehículo, un tipo de mantenimiento, una fecha y el kilometraje.',
@@ -126,25 +130,65 @@ export const Mantenimientos = () => {
     }
 
     setSaving(true);
+
     try {
-      await addMantenimiento({
-        vehiculo_id: Number(form.vehiculo_id),
-        tipo_mantenimiento_id: Number(form.tipo_mantenimiento_id),
-        fecha: form.fecha,
-        kilometraje: Number(form.kilometraje),
-        descripcion: form.descripcion.trim(),
-        costo: Number(form.costo || 0),
-      });
+      if (selectedMantenimiento) {
+        const existingTipoId = selectedMantenimiento.tipo_mantenimiento_id
+          ?? selectedMantenimiento.tipoMantenimiento?.id
+          ?? selectedMantenimiento.tipo_mantenimiento?.id;
+        const existingFecha = selectedMantenimiento.fecha
+          ? String(selectedMantenimiento.fecha).split('T')[0]
+          : undefined;
+        const updatePayload = {
+          ...(form.tipo_mantenimiento_id !== ''
+            ? { tipo_mantenimiento_id: Number(form.tipo_mantenimiento_id) }
+            : existingTipoId != null
+              ? { tipo_mantenimiento_id: Number(existingTipoId) }
+              : {}),
+          ...(form.fecha ? { fecha: form.fecha } : existingFecha ? { fecha: existingFecha } : {}),
+          ...(form.kilometraje !== '' && form.kilometraje != null
+            ? { kilometraje: Number(form.kilometraje) }
+            : selectedMantenimiento.kilometraje != null
+              ? { kilometraje: Number(selectedMantenimiento.kilometraje) }
+              : {}),
+          descripcion: form.descripcion ?? selectedMantenimiento.descripcion ?? '',
+          costo: Number(form.costo ?? selectedMantenimiento.costo ?? 0),
+        };
+        await editMantenimiento(Number(selectedMantenimiento.id), {
+          ...updatePayload,
+        });
+      } else {
+        await addMantenimiento({
+          vehiculo_id: Number(form.vehiculo_id),
+          tipo_mantenimiento_id: Number(form.tipo_mantenimiento_id),
+          fecha: form.fecha,
+          kilometraje: Number(form.kilometraje),
+          descripcion: form.descripcion.trim(),
+          costo: Number(form.costo || 0),
+        });
+      }
       setIsModalOpen(false);
-      setMessage({ type: 'success', text: 'Mantenimiento agregado correctamente.' });
+      setMessage({
+        type: 'success',
+        text: selectedMantenimiento
+          ? 'Mantenimiento actualizado correctamente.'
+          : 'Mantenimiento agregado correctamente.',
+      });
     } catch (requestError) {
-      console.error('Error al crear el mantenimiento:', requestError);
+      console.error(
+        selectedMantenimiento
+          ? 'Error al actualizar el mantenimiento:'
+          : 'Error al crear el mantenimiento:',
+        requestError,
+      );
       const apiMessage = requestError.response?.data?.message;
       setMessage({
         type: 'error',
         text: Array.isArray(apiMessage)
           ? apiMessage.join(' ')
-          : apiMessage || 'No se pudo crear el mantenimiento.',
+          : apiMessage || (selectedMantenimiento
+            ? 'No se pudo actualizar el mantenimiento.'
+            : 'No se pudo crear el mantenimiento.'),
       });
     } finally {
       setSaving(false);

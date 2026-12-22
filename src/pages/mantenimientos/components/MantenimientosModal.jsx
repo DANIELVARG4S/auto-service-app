@@ -35,6 +35,7 @@ export const MantenimientosModal = ({
         onChange={onChange}
         tipoMantenimientos={tipoMantenimientos}
         vehiculos={vehiculos}
+        isEditing={Boolean(selectedUser)}
       />
     </Modal>
   );
