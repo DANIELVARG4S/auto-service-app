@@ -2,9 +2,16 @@ import React, { useState } from 'react';
 import { Table } from './components/Table';
 import { MantenimientosModal } from './components/MantenimientosModal';
 import { useMantenimientos } from './hooks/useMantenimientos';
+import { useTipoMantenimientos } from './hooks/useTipoMantenimientos';
+import { useVehiculos } from '../vehiculos/hooks/useVehiculos';
+import { useCurrentUser } from '../../hooks/useCurrentUser';
 
 const initialForm = {
   vehiculo_id: '',
+  usuario_id: '',
+  nombre: '',
+  marca: '',
+  vehiculoLabel: '',
   tipo_mantenimiento_id: '',
   fecha: '',
   kilometraje: '',
@@ -13,33 +20,63 @@ const initialForm = {
 };
 
 export const Mantenimientos = () => {
-  const { mantenimientos, loading, error } = useMantenimientos();
+  const { mantenimientos, loading, error, addMantenimiento } = useMantenimientos();
+  const { tipoMantenimientos } = useTipoMantenimientos();
+  const { data: vehiculos = [] } = useVehiculos();
+  const { data: currentUser } = useCurrentUser();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedMantenimiento, setSelectedMantenimiento] = useState(null);
   const [form, setForm] = useState(initialForm);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState({ type: '', text: '' });
   const items = mantenimientos || [];
+  const availableVehiculos = currentUser?.rol_id === 1
+    ? vehiculos
+    : vehiculos.filter((vehiculo) => vehiculo.usuario_id === currentUser?.id);
 
   const openCreateModal = () => {
     setSelectedMantenimiento(null);
     setForm(initialForm);
+    setMessage({ type: '', text: '' });
     setIsModalOpen(true);
   };
-
 
 // proximo_servicio_fecha: "2026-08-28T06:00:00.000Z"
 //  proximo_servicio_km:1000
   const openEditModal = (mantenimiento) => {
+    const vehiculoId = mantenimiento.vehiculo_id ?? mantenimiento.vehiculo?.id ?? '';
+    const vehiculo = vehiculos.find((item) => Number(item.id) === Number(vehiculoId));
+    const marca = mantenimiento.marca ?? mantenimiento.vehiculo?.marca ?? vehiculo?.marca ?? '';
+    const modelo = mantenimiento.modelo ?? mantenimiento.vehiculo?.modelo ?? vehiculo?.modelo ?? '';
+    const placa = mantenimiento.placa
+      ?? mantenimiento.vehiculo?.placa
+      ?? vehiculo?.placa
+      ?? vehiculo?.placas
+      ?? '';
+    const tipoNombre = typeof mantenimiento.tipo_mantenimiento === 'string'
+      ? mantenimiento.tipo_mantenimiento
+      : mantenimiento.tipo_mantenimiento?.nombre ?? '';
+    const tipo = tipoMantenimientos.find(
+      (item) => item.nombre === tipoNombre,
+    );
+    const tipoId = mantenimiento.tipo_mantenimiento_id
+      ?? mantenimiento.tipoMantenimiento?.id
+      ?? mantenimiento.tipo_mantenimiento?.id
+      ?? tipo?.id
+      ?? '';
+
     setSelectedMantenimiento(mantenimiento);
     setForm({
       id: mantenimiento.id ?? '',
-      vehiculo_id: mantenimiento.vehiculo_id ?? '',
-      tipo_mantenimiento_id: mantenimiento.tipo_mantenimiento_id ?? '',
+      vehiculo_id: vehiculoId,
+      tipo_mantenimiento_id: tipoId === '' ? '' : Number(tipoId),
+      tipo_mantenimiento_label: tipoNombre || tipo?.nombre || '',
       fecha: mantenimiento.fecha ? String(mantenimiento.fecha).split('T')[0] : '',
       kilometraje: mantenimiento.kilometraje ?? '',
       descripcion: mantenimiento.descripcion ?? '',
       costo: mantenimiento.costo ?? '',
-      marca: mantenimiento.marca ?? '',
-      tipo_mantenimiento: mantenimiento.tipo_mantenimiento ?? '',
+      marca,
+      vehiculoLabel: [marca, modelo, placa].filter(Boolean).join(' - '),
       nombre: mantenimiento.nombre ?? '',
     });
     setIsModalOpen(true);
@@ -47,16 +84,71 @@ export const Mantenimientos = () => {
 
   const handleChange = (field) => (e) => {
     const value = e.target.value;
+    if (field === 'vehiculo_id') {
+      const selectedVehicle = availableVehiculos.find(
+        (vehiculo) => Number(vehiculo.id) === Number(value),
+      );
+      setForm((prev) => ({
+        ...prev,
+        vehiculo_id: value === '' ? '' : Number(value),
+        usuario_id: selectedVehicle?.usuario_id ?? '',
+        nombre: selectedVehicle?.usuario?.nombre ?? '',
+        marca: selectedVehicle?.marca ?? '',
+        vehiculoLabel: selectedVehicle
+          ? [selectedVehicle.marca, selectedVehicle.modelo, selectedVehicle.placa]
+              .filter(Boolean)
+              .join(' - ')
+          : '',
+      }));
+      return;
+    }
+
     setForm((prev) => ({
       ...prev,
-      [field]: ['vehiculo_id', 'kilometraje', 'costo'].includes(field)
+      [field]: ['tipo_mantenimiento_id', 'kilometraje', 'costo'].includes(field)
         ? (value === '' ? '' : Number(value))
         : value,
     }));
   };
 
-  const handleConfirm = () => {
-    setIsModalOpen(false);
+  const handleConfirm = async () => {
+    if (selectedMantenimiento) {
+      setIsModalOpen(false);
+      return;
+    }
+
+    if (!form.vehiculo_id || !form.tipo_mantenimiento_id || !form.fecha || form.kilometraje === '') {
+      setMessage({
+        type: 'error',
+        text: 'Selecciona un vehículo, un tipo de mantenimiento, una fecha y el kilometraje.',
+      });
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await addMantenimiento({
+        vehiculo_id: Number(form.vehiculo_id),
+        tipo_mantenimiento_id: Number(form.tipo_mantenimiento_id),
+        fecha: form.fecha,
+        kilometraje: Number(form.kilometraje),
+        descripcion: form.descripcion.trim(),
+        costo: Number(form.costo || 0),
+      });
+      setIsModalOpen(false);
+      setMessage({ type: 'success', text: 'Mantenimiento agregado correctamente.' });
+    } catch (requestError) {
+      console.error('Error al crear el mantenimiento:', requestError);
+      const apiMessage = requestError.response?.data?.message;
+      setMessage({
+        type: 'error',
+        text: Array.isArray(apiMessage)
+          ? apiMessage.join(' ')
+          : apiMessage || 'No se pudo crear el mantenimiento.',
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -75,6 +167,12 @@ export const Mantenimientos = () => {
           </div>
         </div>
 
+        {message.text && (
+          <div className={`mx-4 mt-4 rounded-lg p-3 text-sm font-medium ${message.type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+            {message.text}
+          </div>
+        )}
+
         {loading && (
           <div className="p-6 text-center text-gray-600">Cargando mantenimientos...</div>
         )}
@@ -83,7 +181,12 @@ export const Mantenimientos = () => {
           <div className="p-6 text-center text-red-600">No se pudieron cargar los mantenimientos.</div>
         )}
 
-        {!loading && !error && <Table mantenimientos={items} onEdit={openEditModal} />}
+        {!loading && !error && (
+          <Table
+            mantenimientos={items}
+            onEdit={openEditModal}
+          />
+        )}
       </div>
 
       <MantenimientosModal
@@ -92,9 +195,15 @@ export const Mantenimientos = () => {
         selectedUser={selectedMantenimiento}
         onConfirm={handleConfirm}
         confirmLabel={selectedMantenimiento ? 'Guardar cambios' : 'Agregar mantenimiento'}
-        isConfirming={false}
+        isConfirming={saving}
+        confirmDisabled={
+          !selectedMantenimiento &&
+          (!form.vehiculo_id || !form.tipo_mantenimiento_id || !form.fecha || form.kilometraje === '')
+        }
         form={form}
         onChange={handleChange}
+        tipoMantenimientos={tipoMantenimientos}
+        vehiculos={availableVehiculos}
       />
     </div>
   );

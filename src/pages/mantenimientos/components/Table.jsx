@@ -17,7 +17,7 @@ export const Table = ({ mantenimientos = [], onEdit }) => {
         <tbody>
           {mantenimientos.length === 0 ? (
             <tr>
-              <td colSpan="7" className="px-4 py-6 text-center text-gray-500">
+              <td colSpan="8" className="px-4 py-6 text-center text-gray-500">
                 No hay mantenimientos registrados.
               </td>
             </tr>

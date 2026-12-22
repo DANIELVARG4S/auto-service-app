@@ -9,8 +9,11 @@ export const MantenimientosModal = ({
   onConfirm,
   confirmLabel,
   isConfirming,
+  confirmDisabled,
   form,
   onChange,
+  tipoMantenimientos,
+  vehiculos,
 }) => {
   return (
     <Modal
@@ -25,10 +28,13 @@ export const MantenimientosModal = ({
       onConfirm={onConfirm}
       confirmLabel={confirmLabel}
       isConfirming={isConfirming}
+      confirmDisabled={confirmDisabled}
     >
       <MantenimientoForm
         form={form}
         onChange={onChange}
+        tipoMantenimientos={tipoMantenimientos}
+        vehiculos={vehiculos}
       />
     </Modal>
   );

@@ -1,38 +1,73 @@
 import React from 'react';
 
-export const MantenimientoForm = ({ form = {}, onChange }) => {
+export const MantenimientoForm = ({
+  form = {},
+  onChange,
+  tipoMantenimientos = [],
+  vehiculos = [],
+}) => {
+  const selectedTipo = tipoMantenimientos.find(
+    (tipo) => String(tipo.id) === String(form.tipo_mantenimiento_id),
+  );
+  const selectedTipoExists = Boolean(selectedTipo);
+  const selectedVehiculo = vehiculos.find(
+    (vehiculo) => String(vehiculo.id) === String(form.vehiculo_id),
+  );
+  const selectedVehiculoLabel = form.vehiculoLabel
+    || form.marca
+    || [selectedVehiculo?.marca, selectedVehiculo?.modelo, selectedVehiculo?.placa]
+      .filter(Boolean)
+      .join(' - ')
+    || (form.vehiculo_id ? `Vehículo #${form.vehiculo_id}` : '');
+
   return (
     <form className="mx-auto max-w-xl">
       <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
-        {/* no se modifica se usara como referencia para el usuario al abrir el modal */}
-        <label className="block text-sm font-medium text-gray-800">
-          Usuario
-          <input
-            type="text"
-            value={form.nombre ?? ''}
-            onChange={onChange('nombre')}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3.5 py-2 outline-none focus:border-indigo-600 focus:ring-indigo-600"
-          />
-        </label>
-        {/* no se modifica se usara como referencia para el vehículo al abrir el modal */}
         <label className="block text-sm font-medium text-gray-800">
           Vehículo
-          <input
-            type="text"
-            value={form.marca ?? ''}
-            onChange={onChange('marca')}
+          <select
+            value={form.vehiculo_id ?? ''}
+            onChange={onChange('vehiculo_id')}
             className="mt-1 block w-full rounded-md border border-gray-300 px-3.5 py-2 outline-none focus:border-indigo-600 focus:ring-indigo-600"
-          />
+          >
+            <option value="">Selecciona un vehículo</option>
+            {form.vehiculo_id && !selectedVehiculo && (
+              <option value={form.vehiculo_id}>{selectedVehiculoLabel}</option>
+            )}
+            {vehiculos.map((vehiculo) => (
+              <option key={vehiculo.id} value={vehiculo.id}>
+                {[vehiculo.marca, vehiculo.modelo, vehiculo.placa ?? vehiculo.placas]
+                  .filter(Boolean)
+                  .join(' - ')}
+              </option>
+            ))}
+          </select>
         </label>
 
         <label className="block text-sm font-medium text-gray-800">
           Tipo de mantenimiento
-          <input
-            type="text"
-            value={form.tipo_mantenimiento ?? ''}
-            onChange={onChange('tipo_mantenimiento')}
+          <select
+            value={form.tipo_mantenimiento_id ?? ''}
+            onChange={onChange('tipo_mantenimiento_id')}
             className="mt-1 block w-full rounded-md border border-gray-300 px-3.5 py-2 outline-none focus:border-indigo-600 focus:ring-indigo-600"
-          />
+          >
+            <option value="">Selecciona un tipo</option>
+            {form.tipo_mantenimiento_id && !selectedTipoExists && (
+              <option value={form.tipo_mantenimiento_id}>
+                {form.tipo_mantenimiento_label || `Tipo ${form.tipo_mantenimiento_id}`}
+              </option>
+            )}
+            {tipoMantenimientos
+              .filter((tipo) =>
+                Number(tipo.estatus) === 1
+                || String(tipo.id) === String(form.tipo_mantenimiento_id)
+              )
+              .map((tipo) => (
+                <option key={tipo.id} value={tipo.id}>
+                  {tipo.nombre}
+                </option>
+              ))}
+          </select>
         </label>
 
         <label className="block text-sm font-medium text-gray-800">

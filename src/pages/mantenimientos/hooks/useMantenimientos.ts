@@ -1,18 +1,10 @@
-import { useEffect, useState } from "react";
-import client from "../../../api/client";
-
-interface MantenimientoApi {
-  id: number;
-  usuario_id: number;
-  nombre: string;
-  marca: string;
-  tipo_mantenimiento: string;
-  fecha: string; // JSON entrega las fechas como texto
-  kilometraje: number;
-  descripcion: string;
-  costo: number;
-  tipo_mantenimiento_descripcion: string;
-}
+import { useCallback, useEffect, useState } from "react";
+import {
+    createMantenimiento as createMantenimientoRequest,
+    getMantenimientos,
+    type CreateMantenimientoPayload,
+    type MantenimientoApi,
+} from "../services/mantenimientoService";
 
 export const useMantenimientos = () => {
 
@@ -24,9 +16,8 @@ export const useMantenimientos = () => {
             const fetchMantenimientos = async () => {
                 try {
                     setLoading(true);
-                    const response = await client.get<MantenimientoApi[]>("/maintenance/");
-                    // console.log("Datos obtenidos de la API:", response.data);   
-                    setMantenimientos(response.data);
+                    const data = await getMantenimientos();
+                    setMantenimientos(data);
 
                 }catch (err) {
                     console.error("Error al conectar con la API:", err)
@@ -37,5 +28,12 @@ export const useMantenimientos = () => {
             }
             fetchMantenimientos();
         }, []);
-    return { mantenimientos, loading, error };
+
+    const addMantenimiento = useCallback(async (payload: CreateMantenimientoPayload) => {
+        const createdMantenimiento = await createMantenimientoRequest(payload);
+        setMantenimientos((prev) => [createdMantenimiento, ...prev]);
+        return createdMantenimiento;
+    }, []);
+
+    return { mantenimientos, loading, error, addMantenimiento };
 }
