@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import client from "../../../api/client";
-
-interface TipoMantenimientoApi {
-  id: number;
-  nombre: string;
-  descripcion: string;
-  estatus: number;
-}
+import {
+    createTipoMantenimiento as createTipoMantenimientoRequest,
+    getTipoMantenimientos,
+    updateTipoMantenimiento as updateTipoMantenimientoRequest,
+    type TipoMantenimientoApi,
+    type TipoMantenimientoPayload,
+} from "../services/tipoMantenimientoService";
 
 export const useTipoMantenimientos = () => {
 
@@ -18,8 +17,8 @@ export const useTipoMantenimientos = () => {
     const fetchTipoMantenimientos = useCallback(async () => {
                 try {  
                     setLoading(true);
-                    const response = await client.get<TipoMantenimientoApi[]>("/maintenance-types/");
-                    setTipoMantenimientos(response.data);
+                    const data = await getTipoMantenimientos();
+                    setTipoMantenimientos(data);
                     setError(null);
                 }
                 catch (err) {
@@ -34,18 +33,18 @@ export const useTipoMantenimientos = () => {
         fetchTipoMantenimientos();
     }, [fetchTipoMantenimientos]);
 
-    const createTipoMantenimiento = useCallback(async (payload: Omit<TipoMantenimientoApi, "id">) => {
-        const response = await client.post<TipoMantenimientoApi>("/maintenance-types/", payload);
-        setTipoMantenimientos((prev) => [...prev, response.data]);
-        return response.data;
+    const createTipoMantenimiento = useCallback(async (payload: TipoMantenimientoPayload) => {
+        const createdTipo = await createTipoMantenimientoRequest(payload);
+        setTipoMantenimientos((prev) => [...prev, createdTipo]);
+        return createdTipo;
     }, []);
 
-    const updateTipoMantenimiento = useCallback(async (id: number, payload: Omit<TipoMantenimientoApi, "id">) => {
-        const response = await client.patch<TipoMantenimientoApi>(`/maintenance-types/${id}`, payload);
+    const updateTipoMantenimiento = useCallback(async (id: number, payload: TipoMantenimientoPayload) => {
+        const updatedTipo = await updateTipoMantenimientoRequest(id, payload);
         setTipoMantenimientos((prev) =>
-            prev.map((tipo) => (tipo.id === id ? response.data : tipo))
+            prev.map((tipo) => (tipo.id === id ? updatedTipo : tipo))
         );
-        return response.data;
+        return updatedTipo;
     }, []);
 
     return {
